@@ -1,0 +1,1120 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>In-Toto Supply Chain Security Dashboard</title>
+    <style>
+        /* CSS Variables for theming */
+        :root {
+            --bg-primary: #0f172a;
+            --bg-secondary: #1e293b;
+            --bg-tertiary: #334155;
+            --text-primary: #f8fafc;
+            --text-secondary: #94a3b8;
+            --accent-blue: #3b82f6;
+            --accent-green: #22c55e;
+            --accent-red: #ef4444;
+            --accent-yellow: #eab308;
+            --accent-purple: #a855f7;
+            --border-color: #475569;
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.3);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            min-height: 100vh;
+        }
+
+        /* Header */
+        .header {
+            background: linear-gradient(135deg, var(--bg-secondary) 0%, var(--bg-tertiary) 100%);
+            padding: 1.5rem 2rem;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .header h1 {
+            font-size: 1.75rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .header h1 .icon {
+            font-size: 2rem;
+        }
+
+        .header-subtitle {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            margin-top: 0.25rem;
+        }
+
+        .status-badge {
+            padding: 0.5rem 1rem;
+            border-radius: 9999px;
+            font-size: 0.875rem;
+            font-weight: 500;
+        }
+
+        .status-ready {
+            background: rgba(34, 197, 94, 0.2);
+            color: var(--accent-green);
+            border: 1px solid var(--accent-green);
+        }
+
+        .status-warning {
+            background: rgba(234, 179, 8, 0.2);
+            color: var(--accent-yellow);
+            border: 1px solid var(--accent-yellow);
+        }
+
+        /* Main Content */
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        /* Grid Layout */
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(12, 1fr);
+            gap: 1.5rem;
+        }
+
+        .col-4 {
+            grid-column: span 4;
+        }
+
+        .col-6 {
+            grid-column: span 6;
+        }
+
+        .col-8 {
+            grid-column: span 8;
+        }
+
+        .col-12 {
+            grid-column: span 12;
+        }
+
+        @media (max-width: 1024px) {
+
+            .col-4,
+            .col-6,
+            .col-8 {
+                grid-column: span 12;
+            }
+        }
+
+        /* Cards */
+        .card {
+            background: var(--bg-secondary);
+            border-radius: 12px;
+            border: 1px solid var(--border-color);
+            overflow: hidden;
+            box-shadow: var(--shadow);
+        }
+
+        .card-header {
+            padding: 1rem 1.5rem;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .card-header h2 {
+            font-size: 1.1rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .card-body {
+            padding: 1.5rem;
+        }
+
+        /* Buttons */
+        .btn {
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: 8px;
+            font-size: 0.95rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .btn-primary {
+            background: var(--accent-blue);
+            color: white;
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            background: #2563eb;
+            transform: translateY(-1px);
+        }
+
+        .btn-success {
+            background: var(--accent-green);
+            color: white;
+        }
+
+        .btn-success:hover:not(:disabled) {
+            background: #16a34a;
+            transform: translateY(-1px);
+        }
+
+        .btn-danger {
+            background: var(--accent-red);
+            color: white;
+        }
+
+        .btn-danger:hover:not(:disabled) {
+            background: #dc2626;
+            transform: translateY(-1px);
+        }
+
+        .btn-warning {
+            background: var(--accent-yellow);
+            color: #1e293b;
+        }
+
+        .btn-warning:hover:not(:disabled) {
+            background: #ca8a04;
+            transform: translateY(-1px);
+        }
+
+        .btn-secondary {
+            background: var(--bg-tertiary);
+            color: var(--text-primary);
+            border: 1px solid var(--border-color);
+        }
+
+        .btn-secondary:hover:not(:disabled) {
+            background: #475569;
+            transform: translateY(-1px);
+        }
+
+        .btn-sm {
+            padding: 0.5rem 1rem;
+            font-size: 0.85rem;
+        }
+
+        .btn-block {
+            width: 100%;
+            justify-content: center;
+        }
+
+        /* Pipeline Steps */
+        .pipeline-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem 0;
+            position: relative;
+        }
+
+        .pipeline-step {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            flex: 1;
+            position: relative;
+            z-index: 1;
+        }
+
+        .pipeline-step::after {
+            content: '';
+            position: absolute;
+            top: 25px;
+            left: 50%;
+            width: 100%;
+            height: 3px;
+            background: var(--border-color);
+            z-index: -1;
+        }
+
+        .pipeline-step:last-child::after {
+            display: none;
+        }
+
+        .step-circle {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: var(--bg-tertiary);
+            border: 3px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.25rem;
+            transition: all 0.3s ease;
+        }
+
+        .step-circle.active {
+            border-color: var(--accent-blue);
+            background: rgba(59, 130, 246, 0.2);
+            animation: pulse 1.5s infinite;
+        }
+
+        .step-circle.success {
+            border-color: var(--accent-green);
+            background: rgba(34, 197, 94, 0.2);
+        }
+
+        .step-circle.error {
+            border-color: var(--accent-red);
+            background: rgba(239, 68, 68, 0.2);
+        }
+
+        @keyframes pulse {
+
+            0%,
+            100% {
+                box-shadow: 0 0 0 0 rgba(59, 130, 246, 0.4);
+            }
+
+            50% {
+                box-shadow: 0 0 0 10px rgba(59, 130, 246, 0);
+            }
+        }
+
+        .step-label {
+            margin-top: 0.75rem;
+            font-size: 0.9rem;
+            font-weight: 500;
+            color: var(--text-secondary);
+        }
+
+        .step-status {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+            margin-top: 0.25rem;
+        }
+
+        /* Verification Results */
+        .verification-item {
+            display: flex;
+            align-items: center;
+            padding: 0.75rem 1rem;
+            background: var(--bg-tertiary);
+            border-radius: 8px;
+            margin-bottom: 0.75rem;
+            gap: 0.75rem;
+        }
+
+        .verification-icon {
+            font-size: 1.25rem;
+        }
+
+        .verification-icon.success {
+            color: var(--accent-green);
+        }
+
+        .verification-icon.error {
+            color: var(--accent-red);
+        }
+
+        .verification-icon.pending {
+            color: var(--text-secondary);
+        }
+
+        .verification-text {
+            flex: 1;
+        }
+
+        .verification-text h4 {
+            font-size: 0.95rem;
+            font-weight: 500;
+        }
+
+        .verification-text p {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            margin-top: 0.25rem;
+        }
+
+        /* Tamper Demo */
+        .tamper-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 0.75rem;
+        }
+
+        .tamper-option {
+            padding: 1rem;
+            background: var(--bg-tertiary);
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            border: 2px solid transparent;
+        }
+
+        .tamper-option:hover {
+            border-color: var(--accent-red);
+            background: rgba(239, 68, 68, 0.1);
+        }
+
+        .tamper-option h4 {
+            font-size: 0.9rem;
+            margin-bottom: 0.25rem;
+        }
+
+        .tamper-option p {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+        }
+
+        .tamper-option.disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        /* Logs */
+        .log-container {
+            background: #0d1117;
+            border-radius: 8px;
+            padding: 1rem;
+            font-family: 'Consolas', 'Monaco', monospace;
+            font-size: 0.85rem;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        .log-entry {
+            padding: 0.25rem 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .log-entry:last-child {
+            border-bottom: none;
+        }
+
+        .log-time {
+            color: var(--text-secondary);
+            margin-right: 0.75rem;
+        }
+
+        .log-success {
+            color: var(--accent-green);
+        }
+
+        .log-error {
+            color: var(--accent-red);
+        }
+
+        .log-info {
+            color: var(--accent-blue);
+        }
+
+        .log-warning {
+            color: var(--accent-yellow);
+        }
+
+        /* Alert Boxes */
+        .alert {
+            padding: 1rem 1.25rem;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: flex-start;
+            gap: 0.75rem;
+        }
+
+        .alert-success {
+            background: rgba(34, 197, 94, 0.15);
+            border: 1px solid var(--accent-green);
+        }
+
+        .alert-danger {
+            background: rgba(239, 68, 68, 0.15);
+            border: 1px solid var(--accent-red);
+        }
+
+        .alert-warning {
+            background: rgba(234, 179, 8, 0.15);
+            border: 1px solid var(--accent-yellow);
+        }
+
+        .alert-info {
+            background: rgba(59, 130, 246, 0.15);
+            border: 1px solid var(--accent-blue);
+        }
+
+        .alert-icon {
+            font-size: 1.25rem;
+        }
+
+        .alert-content h4 {
+            font-size: 0.95rem;
+            font-weight: 600;
+            margin-bottom: 0.25rem;
+        }
+
+        .alert-content p {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+        }
+
+        /* Loading Spinner */
+        .spinner {
+            width: 20px;
+            height: 20px;
+            border: 2px solid transparent;
+            border-top-color: currentColor;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        /* Info Box */
+        .info-box {
+            background: var(--bg-tertiary);
+            border-radius: 8px;
+            padding: 1.25rem;
+        }
+
+        .info-box h3 {
+            font-size: 1rem;
+            margin-bottom: 0.75rem;
+            color: var(--accent-blue);
+        }
+
+        .info-box p {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            line-height: 1.6;
+        }
+
+        .info-box ul {
+            margin-top: 0.75rem;
+            margin-left: 1.25rem;
+        }
+
+        .info-box li {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            margin-bottom: 0.5rem;
+        }
+
+        /* Overall Status Display */
+        .overall-status {
+            text-align: center;
+            padding: 2rem;
+        }
+
+        .overall-status .status-icon {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+        }
+
+        .overall-status h3 {
+            font-size: 1.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .overall-status p {
+            color: var(--text-secondary);
+        }
+
+        .overall-status.passed .status-icon {
+            color: var(--accent-green);
+        }
+
+        .overall-status.failed .status-icon {
+            color: var(--accent-red);
+        }
+
+        .overall-status.pending .status-icon {
+            color: var(--text-secondary);
+        }
+
+        /* Action Buttons Group */
+        .action-buttons {
+            display: flex;
+            gap: 0.75rem;
+            flex-wrap: wrap;
+        }
+
+        /* Footer */
+        .footer {
+            text-align: center;
+            padding: 2rem;
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+            border-top: 1px solid var(--border-color);
+            margin-top: 2rem;
+        }
+
+        .footer a {
+            color: var(--accent-blue);
+            text-decoration: none;
+        }
+
+        .footer a:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+
+<body>
+    <header class="header">
+        <div>
+            <h1><span class="icon">🔐</span> In-Toto Supply Chain Security</h1>
+            <p class="header-subtitle">Cryptographic Verification of Software Build Process</p>
+        </div>
+        <div id="systemStatus" class="status-badge status-warning">⏳ Checking Status...</div>
+    </header>
+
+    <div class="container">
+        <div class="grid">
+            <!-- About Section -->
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-header">
+                        <h2>📋 About This Demo</h2>
+                    </div>
+                    <div class="card-body">
+                        <div class="info-box">
+                            <h3>What is In-Toto?</h3>
+                            <p>
+                                In-toto is a framework designed to protect the integrity of software supply chains.
+                                It ensures that each step in the software development process (building, testing,
+                                packaging)
+                                is performed by authorized personnel and that no tampering occurs between steps.
+                            </p>
+                            <ul>
+                                <li><strong>Layout:</strong> Defines the expected supply chain structure (which steps,
+                                    signed by whom)</li>
+                                <li><strong>Link:</strong> Cryptographic attestation that a step was performed by an
+                                    authorized party</li>
+                                <li><strong>Verification:</strong> Validates all signatures to ensure supply chain
+                                    integrity</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Pipeline Section -->
+            <div class="col-8">
+                <div class="card">
+                    <div class="card-header">
+                        <h2>🔄 Supply Chain Pipeline</h2>
+                        <div class="action-buttons">
+                            <button id="btnGenerateKeys" class="btn btn-secondary btn-sm" onclick="generateKeys()">
+                                🔑 Generate Keys
+                            </button>
+                            <button id="btnRunPipeline" class="btn btn-primary btn-sm" onclick="runPipeline()">
+                                ▶️ Run Pipeline
+                            </button>
+                            <button id="btnClean" class="btn btn-secondary btn-sm" onclick="cleanAll()">
+                                🗑️ Clean All
+                            </button>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <div class="pipeline-container">
+                            <div class="pipeline-step">
+                                <div id="stepLayout" class="step-circle">📄</div>
+                                <span class="step-label">Layout</span>
+                                <span id="stepLayoutStatus" class="step-status">Not created</span>
+                            </div>
+                            <div class="pipeline-step">
+                                <div id="stepBuild" class="step-circle">🔨</div>
+                                <span class="step-label">Build</span>
+                                <span id="stepBuildStatus" class="step-status">Not run</span>
+                            </div>
+                            <div class="pipeline-step">
+                                <div id="stepTest" class="step-circle">🧪</div>
+                                <span class="step-label">Test</span>
+                                <span id="stepTestStatus" class="step-status">Not run</span>
+                            </div>
+                            <div class="pipeline-step">
+                                <div id="stepPackage" class="step-circle">📦</div>
+                                <span class="step-label">Package</span>
+                                <span id="stepPackageStatus" class="step-status">Not run</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Verification Section -->
+                <div class="card" style="margin-top: 1.5rem;">
+                    <div class="card-header">
+                        <h2>✅ Verification Results</h2>
+                        <button id="btnVerify" class="btn btn-success btn-sm" onclick="verify()">
+                            🔍 Verify Supply Chain
+                        </button>
+                    </div>
+                    <div class="card-body">
+                        <div id="verificationResults">
+                            <div class="overall-status pending">
+                                <div class="status-icon">⏳</div>
+                                <h3>No Verification Run</h3>
+                                <p>Run the pipeline first, then click "Verify Supply Chain" to check integrity.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tamper Demo Section -->
+            <div class="col-4">
+                <div class="card">
+                    <div class="card-header">
+                        <h2>⚠️ Tamper Simulation</h2>
+                    </div>
+                    <div class="card-body">
+                        <div class="alert alert-warning" style="margin-bottom: 1rem;">
+                            <span class="alert-icon">⚡</span>
+                            <div class="alert-content">
+                                <h4>Attack Demonstration</h4>
+                                <p>Simulate supply chain attacks. <strong>Link tampering</strong> will be detected by
+                                    signature verification.</p>
+                            </div>
+                        </div>
+                        <p style="font-size: 0.8rem; color: var(--text-secondary); margin-bottom: 0.75rem;">
+                            <strong>🔗 Link attacks</strong> modify signed attestations and WILL be detected.
+                        </p>
+                        <div id="tamperOptions" class="tamper-grid">
+                            <div class="tamper-option disabled" data-target="build-link">
+                                <h4>🔗 Forge Build Link</h4>
+                                <p>Modify build attestation</p>
+                            </div>
+                            <div class="tamper-option disabled" data-target="test-link">
+                                <h4>🔗 Forge Test Link</h4>
+                                <p>Modify test attestation</p>
+                            </div>
+                            <div class="tamper-option disabled" data-target="package-link">
+                                <h4>🔗 Forge Package Link</h4>
+                                <p>Modify package attestation</p>
+                            </div>
+                            <!-- <div class="tamper-option disabled" data-target="binary" style="opacity: 0.4;">
+                                <h4>🔓 Tamper Binary</h4>
+                                <p>Modify executable (demo only)</p>
+                            </div> -->
+                        </div>
+                        <div id="tamperResult" style="margin-top: 1rem;"></div>
+                    </div>
+                </div>
+
+                <!-- Logs Section -->
+                <div class="card" style="margin-top: 1.5rem;">
+                    <div class="card-header">
+                        <h2>📜 Activity Log</h2>
+                        <button class="btn btn-secondary btn-sm" onclick="clearLogs()">Clear</button>
+                    </div>
+                    <div class="card-body">
+                        <div id="logContainer" class="log-container">
+                            <div class="log-entry">
+                                <span class="log-time">--:--:--</span>
+                                <span class="log-info">Dashboard initialized. Ready.</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer class="footer">
+        <p>
+            In-Toto Supply Chain Security Demo |
+            <a href="https://in-toto.io/" target="_blank">Learn more about In-Toto</a> |
+            Network Security Project
+        </p>
+    </footer>
+
+    <script>
+        // API Base URL
+        const API_BASE = '/api';
+
+        // Utility Functions
+        function log(message, type = 'info') {
+            const container = document.getElementById('logContainer');
+            const time = new Date().toLocaleTimeString();
+            const entry = document.createElement('div');
+            entry.className = 'log-entry';
+            entry.innerHTML = `<span class="log-time">${time}</span><span class="log-${type}">${message}</span>`;
+            container.insertBefore(entry, container.firstChild);
+        }
+
+        function clearLogs() {
+            const container = document.getElementById('logContainer');
+            container.innerHTML = '<div class="log-entry"><span class="log-time">--:--:--</span><span class="log-info">Logs cleared.</span></div>';
+        }
+
+        function setButtonLoading(btnId, loading) {
+            const btn = document.getElementById(btnId);
+            if (loading) {
+                btn.disabled = true;
+                btn.dataset.originalText = btn.innerHTML;
+                btn.innerHTML = '<div class="spinner"></div> Loading...';
+            } else {
+                btn.disabled = false;
+                btn.innerHTML = btn.dataset.originalText || btn.innerHTML;
+            }
+        }
+
+        function updateStepStatus(stepId, status, statusText) {
+            const circle = document.getElementById(stepId);
+            const statusEl = document.getElementById(stepId + 'Status');
+
+            circle.className = 'step-circle ' + status;
+            if (statusEl) statusEl.textContent = statusText;
+        }
+
+        // API Calls
+        async function fetchStatus() {
+            try {
+                const response = await fetch(`${API_BASE}/status`);
+                const data = await response.json();
+                updateStatusDisplay(data.data);
+            } catch (error) {
+                log('Failed to fetch status: ' + error.message, 'error');
+            }
+        }
+
+        function updateStatusDisplay(status) {
+            const badge = document.getElementById('systemStatus');
+
+            if (status.keysExist) {
+                badge.className = 'status-badge status-ready';
+                badge.textContent = '✅ Keys Ready';
+            } else {
+                badge.className = 'status-badge status-warning';
+                badge.textContent = '⚠️ Keys Missing';
+            }
+
+            // Update pipeline steps
+            if (status.layoutExists) {
+                updateStepStatus('stepLayout', 'success', 'Created');
+            }
+
+            if (status.linksExist && status.linksExist.includes('build')) {
+                updateStepStatus('stepBuild', 'success', 'Completed');
+            }
+            if (status.linksExist && status.linksExist.includes('test')) {
+                updateStepStatus('stepTest', 'success', 'Completed');
+            }
+            if (status.linksExist && status.linksExist.includes('package')) {
+                updateStepStatus('stepPackage', 'success', 'Completed');
+            }
+
+            // Update tamper options
+            const options = status.tamperOptions || [];
+            document.querySelectorAll('.tamper-option').forEach(opt => {
+                const target = opt.dataset.target;
+                if (options.includes(target)) {
+                    opt.classList.remove('disabled');
+                    opt.onclick = () => tamper(target);
+                } else {
+                    opt.classList.add('disabled');
+                    opt.onclick = null;
+                }
+            });
+        }
+
+        async function generateKeys() {
+            setButtonLoading('btnGenerateKeys', true);
+            log('Generating RSA key pairs...', 'info');
+
+            try {
+                const response = await fetch(`${API_BASE}/keys/generate`, { method: 'POST' });
+                const data = await response.json();
+
+                if (data.success) {
+                    log('Keys generated successfully: ' + data.data.keys.join(', '), 'success');
+                    fetchStatus();
+                } else {
+                    log('Key generation failed: ' + data.message, 'error');
+                }
+            } catch (error) {
+                log('Error generating keys: ' + error.message, 'error');
+            }
+
+            setButtonLoading('btnGenerateKeys', false);
+        }
+
+        async function runPipeline() {
+            setButtonLoading('btnRunPipeline', true);
+            log('Starting supply chain pipeline...', 'info');
+
+            // Reset step statuses
+            updateStepStatus('stepLayout', 'active', 'Creating...');
+            updateStepStatus('stepBuild', '', 'Pending...');
+            updateStepStatus('stepTest', '', 'Pending...');
+            updateStepStatus('stepPackage', '', 'Pending...');
+
+            try {
+                const response = await fetch(`${API_BASE}/pipeline/run`, { method: 'POST' });
+                const data = await response.json();
+
+                if (data.success) {
+                    log('Pipeline completed successfully!', 'success');
+
+                    // Update all steps to success
+                    updateStepStatus('stepLayout', 'success', 'Created');
+
+                    data.data.steps.forEach(step => {
+                        const stepId = 'step' + step.stepName.charAt(0).toUpperCase() + step.stepName.slice(1);
+                        if (step.success) {
+                            updateStepStatus(stepId, 'success', 'Completed');
+                            log(`${step.stepName} step: ${step.duration}`, 'success');
+                        } else {
+                            updateStepStatus(stepId, 'error', 'Failed');
+                            log(`${step.stepName} step failed: ${step.error}`, 'error');
+                        }
+                    });
+
+                    log('Total time: ' + data.data.totalTime, 'info');
+                    fetchStatus();
+                } else {
+                    log('Pipeline failed: ' + data.message, 'error');
+                    // Mark steps as failed
+                    ['Layout', 'Build', 'Test', 'Package'].forEach(step => {
+                        const el = document.getElementById('step' + step);
+                        if (el.classList.contains('active')) {
+                            updateStepStatus('step' + step, 'error', 'Failed');
+                        }
+                    });
+                }
+            } catch (error) {
+                log('Error running pipeline: ' + error.message, 'error');
+            }
+
+            setButtonLoading('btnRunPipeline', false);
+        }
+
+        async function verify() {
+            setButtonLoading('btnVerify', true);
+            log('Running supply chain verification...', 'info');
+
+            try {
+                const response = await fetch(`${API_BASE}/verify`, { method: 'POST' });
+                const data = await response.json();
+
+                displayVerificationResults(data.data);
+
+                if (data.success) {
+                    log('Verification PASSED - Supply chain integrity maintained!', 'success');
+                } else {
+                    log('Verification FAILED - ' + data.message, 'error');
+                }
+
+                fetchStatus();
+            } catch (error) {
+                log('Error during verification: ' + error.message, 'error');
+            }
+
+            setButtonLoading('btnVerify', false);
+        }
+
+        function displayVerificationResults(result) {
+            const container = document.getElementById('verificationResults');
+
+            if (!result) {
+                container.innerHTML = '<div class="alert alert-danger"><span class="alert-icon">❌</span><div class="alert-content"><h4>Verification Failed</h4><p>Could not complete verification.</p></div></div>';
+                return;
+            }
+
+            let html = '';
+
+            // Overall status
+            if (result.success) {
+                html += `
+                    <div class="overall-status passed">
+                        <div class="status-icon">✅</div>
+                        <h3>Verification Passed</h3>
+                        <p>${result.message}</p>
+                    </div>
+                `;
+            } else {
+                html += `
+                    <div class="overall-status failed">
+                        <div class="status-icon">❌</div>
+                        <h3>Verification Failed</h3>
+                        <p>${result.message}</p>
+                    </div>
+                `;
+
+                if (result.tamperDetected) {
+                    html += `
+                        <div class="alert alert-danger">
+                            <span class="alert-icon">🚨</span>
+                            <div class="alert-content">
+                                <h4>Tampering Detected!</h4>
+                                <p>${result.tamperDetails}</p>
+                            </div>
+                        </div>
+                    `;
+                }
+            }
+
+            // Layout verification
+            html += `
+                <div class="verification-item">
+                    <span class="verification-icon ${result.layoutVerified ? 'success' : 'error'}">
+                        ${result.layoutVerified ? '✅' : '❌'}
+                    </span>
+                    <div class="verification-text">
+                        <h4>Layout Signature</h4>
+                        <p>${result.layoutVerified ? 'Verified - Signed by project owner' : result.layoutError || 'Verification failed'}</p>
+                    </div>
+                </div>
+            `;
+
+            // Link verifications
+            if (result.linksVerified) {
+                result.linksVerified.forEach(link => {
+                    html += `
+                        <div class="verification-item">
+                            <span class="verification-icon ${link.signatureValid ? 'success' : 'error'}">
+                                ${link.signatureValid ? '✅' : '❌'}
+                            </span>
+                            <div class="verification-text">
+                                <h4>${link.stepName.charAt(0).toUpperCase() + link.stepName.slice(1)} Link</h4>
+                                <p>${link.signatureValid ? 'Signature verified' : link.error || 'Signature invalid'}</p>
+                            </div>
+                        </div>
+                    `;
+                });
+            }
+
+            // Artifact checks
+            if (result.artifactsChecked) {
+                result.artifactsChecked.forEach(artifact => {
+                    html += `
+                        <div class="verification-item">
+                            <span class="verification-icon ${artifact.exists ? 'success' : 'error'}">
+                                ${artifact.exists ? '✅' : '⚠️'}
+                            </span>
+                            <div class="verification-text">
+                                <h4>Artifact: ${artifact.name}</h4>
+                                <p>${artifact.exists ? `Present (${artifact.size} bytes)` : 'Missing'}</p>
+                            </div>
+                        </div>
+                    `;
+                });
+            }
+
+            container.innerHTML = html;
+        }
+
+        async function tamper(target) {
+            log(`Simulating attack on: ${target}...`, 'warning');
+
+            try {
+                const response = await fetch(`${API_BASE}/tamper`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ target })
+                });
+                const data = await response.json();
+
+                const resultDiv = document.getElementById('tamperResult');
+
+                if (data.success) {
+                    log('Tampering completed: ' + data.data.description, 'warning');
+                    resultDiv.innerHTML = `
+                        <div class="alert alert-danger">
+                            <span class="alert-icon">⚠️</span>
+                            <div class="alert-content">
+                                <h4>Attack Simulated!</h4>
+                                <p>${data.data.description}</p>
+                                <p style="margin-top: 0.5rem; font-weight: 500;">Now click "Verify Supply Chain" to see detection!</p>
+                            </div>
+                        </div>
+                    `;
+                } else {
+                    log('Tampering failed: ' + data.message, 'error');
+                    resultDiv.innerHTML = `<div class="alert alert-warning"><span class="alert-icon">⚠️</span><div class="alert-content"><p>${data.message}</p></div></div>`;
+                }
+
+                fetchStatus();
+            } catch (error) {
+                log('Error during tampering: ' + error.message, 'error');
+            }
+        }
+
+        async function cleanAll() {
+            setButtonLoading('btnClean', true);
+            log('Cleaning all artifacts and metadata...', 'info');
+
+            try {
+                const response = await fetch(`${API_BASE}/clean`, { method: 'POST' });
+                const data = await response.json();
+
+                if (data.success) {
+                    log('All artifacts and metadata cleaned', 'success');
+
+                    // Reset UI
+                    updateStepStatus('stepLayout', '', 'Not created');
+                    updateStepStatus('stepBuild', '', 'Not run');
+                    updateStepStatus('stepTest', '', 'Not run');
+                    updateStepStatus('stepPackage', '', 'Not run');
+
+                    document.getElementById('verificationResults').innerHTML = `
+                        <div class="overall-status pending">
+                            <div class="status-icon">⏳</div>
+                            <h3>No Verification Run</h3>
+                            <p>Run the pipeline first, then click "Verify Supply Chain" to check integrity.</p>
+                        </div>
+                    `;
+
+                    document.getElementById('tamperResult').innerHTML = '';
+
+                    fetchStatus();
+                } else {
+                    log('Clean failed: ' + data.message, 'error');
+                }
+            } catch (error) {
+                log('Error cleaning: ' + error.message, 'error');
+            }
+
+            setButtonLoading('btnClean', false);
+        }
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            log('Dashboard loaded', 'info');
+            fetchStatus();
+
+            // Refresh status every 5 seconds
+            setInterval(fetchStatus, 5000);
+        });
+    </script>
+</body>
+
+</html>

@@ -20,6 +20,7 @@ go.work
 # Compiled Go binaries
 main
 verifier
+!pkg/verifier/
 intoto-implementation
 
 # In-toto generated artifacts (these are created during demo runs)
